@@ -1,6 +1,6 @@
 # Atendente virtual de fintech com IA
 
-Atendente virtual do **Banco Ipê** (fintech fictícia) que responde clientes sobre Pix, cartão e conta com base num manual de atendimento, classifica cada conversa com a API do Claude, salva tudo em SQLite e mostra métricas num painel feito com SQL.
+Atendente virtual do **Banco Lume** (fintech fictícia) que responde clientes sobre Pix, cartão e conta com base num manual de atendimento, classifica cada conversa com a API do Claude, salva tudo em SQLite e mostra métricas num painel feito com SQL.
 
 > 🚧 **Em construção.** Este README será completado ao fim do projeto.
 

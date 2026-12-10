@@ -16,7 +16,7 @@ ALTURA_CARTAO = 360
 
 
 def barras(dados: pd.DataFrame, coluna: str, destaque: str) -> alt.Chart:
-    """Barras deitadas com o número na ponta; só a barra `destaque` fica em rosa.
+    """Barras deitadas com o número na ponta; só a barra `destaque` fica colorida.
 
     Uma cor de destaque e o resto neutro: o olho vai direto para o que pede ação
     (a categoria que mais gera atendimento, os urgentes, os insatisfeitos).
@@ -28,7 +28,7 @@ def barras(dados: pd.DataFrame, coluna: str, destaque: str) -> alt.Chart:
         x=alt.X("conversas:Q", title=None, axis=None),  # o número já está na ponta da barra
         tooltip=[alt.Tooltip(f"{coluna}:N", title=coluna.capitalize()), alt.Tooltip("conversas:Q", title="Conversas")],
     )
-    cor = alt.condition(alt.datum[coluna] == destaque, alt.value(visual.ROSA), alt.value(visual.NEUTRO))
+    cor = alt.condition(alt.datum[coluna] == destaque, alt.value(visual.DESTAQUE), alt.value(visual.NEUTRO))
     barra = base.mark_bar(cornerRadiusEnd=4, height=18).encode(color=cor)
     numero = base.mark_text(align="left", dx=6, fontWeight=600, color=visual.TINTA).encode(text="conversas:Q")
     # padding à direita: espaço fixo para o número da barra mais comprida não ser cortado.
@@ -44,7 +44,7 @@ def cartao_de_barras(titulo: str, dados: pd.DataFrame, coluna: str, destaque: st
             st.dataframe(dados, hide_index=True)
 
 
-st.set_page_config(page_title="Banco Ipê - Painel", page_icon=":material/monitoring:", layout="wide")
+st.set_page_config(page_title="Banco Lume - Painel", page_icon=":material/monitoring:", layout="wide")
 visual.aplicar_estilo()
 
 conexao = banco.conectar()
@@ -116,7 +116,7 @@ with st.container(border=True):
     por_dia["dia"] = pd.to_datetime(por_dia["dia"])
     grafico_dia = (
         alt.Chart(por_dia)
-        .mark_bar(color=visual.ROSA, cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
+        .mark_bar(color=visual.VIOLETA, cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
         .encode(
             # format="%d/%m" escreve 27/11; o padrão seria "Fri 27", em inglês.
             x=alt.X("yearmonthdate(dia):T", title=None, axis=alt.Axis(format="%d/%m", ticks=False, domain=False)),

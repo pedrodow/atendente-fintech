@@ -24,7 +24,7 @@ REGRAS = [
     (
         ["senha", "cvv", "token", "codigo de seguranca"],
         "Por segurança, nunca envie senha, CVV, número completo do cartão ou código do token. "
-        "O Banco Ipê nunca pede esses dados, nem por chat, telefone ou WhatsApp. "
+        "O Banco Lume nunca pede esses dados, nem por chat, telefone ou WhatsApp. "
         "Posso ajudar em mais alguma coisa?",
     ),
     (
@@ -73,7 +73,7 @@ REGRAS = [
     ),
     (
         ["abrir", "abertura", "encerr", "tarifa", "taxa", "gratuit", "endereco", "telefone", "email", "conta"],
-        "A conta do Banco Ipê é gratuita: sem mensalidade e sem tarifa para Pix, TED ou boleto. "
+        "A conta do Banco Lume é gratuita: sem mensalidade e sem tarifa para Pix, TED ou boleto. "
         "Você altera endereço, e-mail e telefone em **Perfil > Meus dados**, e pode pedir o "
         "encerramento em **Perfil > Encerrar conta** (com saldo zero e sem fatura em aberto).",
     ),
@@ -88,7 +88,7 @@ REGRAS = [
     ),
     (
         ["oi", "ola", "bom dia", "boa tarde", "boa noite"],
-        "Olá! Sou o atendente virtual do Banco Ipê. Posso ajudar com Pix, cartão ou sua conta. "
+        "Olá! Sou o atendente virtual do Banco Lume. Posso ajudar com Pix, cartão ou sua conta. "
         "O que você precisa?",
     ),
 ]

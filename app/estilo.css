@@ -1,38 +1,40 @@
-/* Estilo do Banco Ipê, por cima do tema de .streamlit/config.toml.
+/* Estilo do Banco Lume, por cima do tema de .streamlit/config.toml.
    Os seletores [data-testid="..."] são os nomes que o próprio Streamlit dá
    aos elementos. Eles podem mudar entre versões: por isso a versão do
    Streamlit está fixa no requirements.txt. */
 
 /* Cores em um lugar só. Fundo entre o preto e o azul-roxo escuro; os neons
-   do ipê (rosa e lima) brilham por cima. Contrastes sobre o fundo:
-   texto 16,9:1, texto suave 8,2:1, lima 17:1, rosa 4,4:1. */
+   da marca brilham por cima: verde-água (principal) e violeta (apoio).
+   Contrastes sobre o fundo: texto 16,9:1, texto suave 8,2:1,
+   verde-água 15,2:1, violeta 5,6:1. Sobre o verde-água o texto é escuro
+   (branco sobre ele seria ilegível). */
 :root {
-  --ipe-rosa: #E6007A;
-  --rosa-neon: #FF4FA3;
-  --ipe-lima: #D4FF3F;
+  --lume-agua: #2DFFC4;
+  --lume-violeta: #9D6BFF;
+  --violeta-claro: #B794FF;
   --fundo: #0A0918;
   --fundo-cartao: #14122B;
   --texto: #EEECF8;
   --texto-suave: #A8A3CC;
   --borda: #2A2650;
-  --brilho-rosa: 0 0 0 1px rgba(230, 0, 122, 0.55), 0 0 28px -6px rgba(230, 0, 122, 0.55);
-  --brilho-lima: 0 0 0 1px rgba(212, 255, 63, 0.45), 0 0 24px -8px rgba(212, 255, 63, 0.5);
+  --brilho-agua: 0 0 0 1px rgba(45, 255, 196, 0.5), 0 0 26px -6px rgba(45, 255, 196, 0.45);
+  --brilho-violeta: 0 0 0 1px rgba(157, 107, 255, 0.55), 0 0 24px -8px rgba(157, 107, 255, 0.6);
 }
 
 /* ---------- Estrutura da página ---------- */
 
-/* Duas luzes difusas no fundo (roxo à esquerda, rosa à direita): dão
+/* Duas luzes difusas no fundo (violeta à esquerda, verde-água à direita): dão
    profundidade ao preto sem atrapalhar a leitura. */
 [data-testid="stApp"] {
   background:
     radial-gradient(900px 420px at 0% -10%, rgba(91, 61, 255, 0.18), transparent 70%),
-    radial-gradient(900px 420px at 100% -10%, rgba(230, 0, 122, 0.14), transparent 70%),
+    radial-gradient(900px 420px at 100% -10%, rgba(45, 255, 196, 0.07), transparent 70%),
     var(--fundo);
 }
 
-/* Faixa fina no topo da janela: o neon da marca, do rosa ao lima. */
+/* Faixa fina no topo da janela: o neon da marca, do verde-água ao violeta. */
 [data-testid="stDecoration"] {
-  background: linear-gradient(90deg, var(--ipe-rosa), var(--ipe-lima));
+  background: linear-gradient(90deg, var(--lume-agua), var(--lume-violeta));
   height: 3px;
 }
 
@@ -61,12 +63,12 @@
   margin-bottom: 1.6rem;
 }
 
-/* A flor ganha um halo rosa, como um letreiro de neon. */
+/* A chama do logo ganha um halo verde-água, como um letreiro de neon. */
 .marca-logo {
   width: 34px;
   height: 34px;
   flex: none;
-  filter: drop-shadow(0 0 8px rgba(230, 0, 122, 0.65));
+  filter: drop-shadow(0 0 8px rgba(45, 255, 196, 0.6));
 }
 
 .marca-nome {
@@ -85,11 +87,11 @@
   gap: 0.45rem;
   padding: 0.3rem 0.8rem;
   border-radius: 999px;
-  background: rgba(212, 255, 63, 0.08);
-  border: 1px solid rgba(212, 255, 63, 0.4);
+  background: rgba(157, 107, 255, 0.08);
+  border: 1px solid rgba(157, 107, 255, 0.4);
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--ipe-lima);
+  color: var(--lume-violeta);
   white-space: nowrap;
 }
 
@@ -97,8 +99,8 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--ipe-lima);
-  box-shadow: 0 0 10px var(--ipe-lima);
+  background: var(--lume-violeta);
+  box-shadow: 0 0 10px var(--lume-violeta);
 }
 
 .titulo {
@@ -136,53 +138,55 @@
   width: 90%;
 }
 
-/* Mensagem do cliente: contorno lima, do lado direito (row-reverse
+/* Mensagem do cliente: contorno violeta, do lado direito (row-reverse
    põe o avatar depois do texto; margin-left: auto empurra o balão para a
    direita). :has() escolhe o balão pelo avatar que está dentro dele. */
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
-  background: rgba(212, 255, 63, 0.06);
-  border: 1px solid rgba(212, 255, 63, 0.35);
+  background: rgba(157, 107, 255, 0.06);
+  border: 1px solid rgba(157, 107, 255, 0.35);
   flex-direction: row-reverse;
   width: 90%;
   margin-left: auto;
 }
 
 [data-testid="stChatMessageAvatarAssistant"] {
-  background: var(--ipe-rosa);
-  color: #FFFFFF;
-  box-shadow: 0 0 14px rgba(230, 0, 122, 0.6);
+  background: var(--lume-agua);
+  color: var(--fundo);
+  box-shadow: 0 0 14px rgba(45, 255, 196, 0.6);
 }
 
 [data-testid="stChatMessageAvatarUser"] {
-  background: var(--ipe-lima);
+  background: var(--lume-violeta);
   color: var(--fundo);
-  box-shadow: 0 0 14px rgba(212, 255, 63, 0.45);
+  box-shadow: 0 0 14px rgba(157, 107, 255, 0.45);
 }
 
-/* Caixa de digitação: acende em rosa quando está em foco. */
+/* Caixa de digitação: acende em verde-água quando está em foco. */
 [data-testid="stChatInput"] {
   border-radius: 999px;
   transition: box-shadow 0.2s ease;
 }
 
 [data-testid="stChatInput"]:focus-within {
-  box-shadow: var(--brilho-rosa);
+  box-shadow: var(--brilho-agua);
 }
 
 /* ---------- Botões ---------- */
 
+/* Texto escuro sobre o verde-água (15,2:1); o branco padrão ficaria ilegível. */
 [data-testid="stBaseButton-primary"] {
+  color: var(--fundo);
   font-weight: 600;
-  box-shadow: 0 0 18px -4px rgba(230, 0, 122, 0.6);
+  box-shadow: 0 0 18px -4px rgba(45, 255, 196, 0.6);
   transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 [data-testid="stBaseButton-primary"]:hover {
-  box-shadow: var(--brilho-rosa);
+  box-shadow: var(--brilho-agua);
   transform: translateY(-1px);
 }
 
-/* Botões de sugestão do chat: pílulas escuras que acendem em lima. */
+/* Botões de sugestão do chat: pílulas escuras que acendem em violeta. */
 [data-testid="stBaseButton-secondary"] {
   background: var(--fundo-cartao);
   border: 1px solid var(--borda);
@@ -191,14 +195,14 @@
 }
 
 [data-testid="stBaseButton-secondary"]:hover {
-  border-color: var(--ipe-lima);
-  box-shadow: var(--brilho-lima);
-  color: var(--ipe-lima);
+  border-color: var(--lume-violeta);
+  box-shadow: var(--brilho-violeta);
+  color: var(--lume-violeta);
 }
 
 /* ---------- Painel: números e cartões ---------- */
 
-/* Cada número principal vira um cartão; o rosa acende ao passar o mouse. */
+/* Cada número principal vira um cartão; o verde-água acende ao passar o mouse. */
 [data-testid="stMetric"] {
   background: var(--fundo-cartao);
   border: 1px solid var(--borda);
@@ -209,7 +213,7 @@
 
 [data-testid="stMetric"]:hover {
   border-color: transparent;
-  box-shadow: var(--brilho-rosa);
+  box-shadow: var(--brilho-agua);
 }
 
 [data-testid="stMetricLabel"] p {
@@ -241,7 +245,7 @@
 }
 
 /* Frase com a conclusão do painel, logo abaixo do título.
-   Os números importantes acendem em lima. */
+   Os números importantes acendem em verde-água, a cor de destaque dos gráficos. */
 .conclusao {
   font-size: 1.05rem;
   line-height: 1.6;
@@ -251,7 +255,7 @@
 
 .conclusao strong {
   font-weight: 600;
-  color: var(--ipe-lima);
+  color: var(--lume-agua);
 }
 
 /* ---------- Barra lateral: ficha de classificação ---------- */
@@ -298,7 +302,7 @@
   margin-bottom: 0.75rem;
 }
 
-/* Prioridade em pílula: quanto mais grave, mais forte o rosa. */
+/* Prioridade em pílula: quanto mais grave, mais forte o destaque. */
 .chip {
   display: inline-block;
   padding: 0.1rem 0.6rem;
@@ -311,15 +315,15 @@
 }
 
 .chip-alta {
-  border-color: var(--rosa-neon);
-  color: var(--rosa-neon);
+  border-color: var(--violeta-claro);
+  color: var(--violeta-claro);
 }
 
 .chip-urgente {
-  background: var(--ipe-rosa);
-  border-color: var(--ipe-rosa);
-  color: #FFFFFF;
-  box-shadow: 0 0 14px rgba(230, 0, 122, 0.7);
+  background: var(--lume-agua);
+  border-color: var(--lume-agua);
+  color: var(--fundo);
+  box-shadow: 0 0 14px rgba(45, 255, 196, 0.7);
 }
 
 .ficha-humano {
@@ -333,9 +337,9 @@
 }
 
 .ficha-humano-sim {
-  background: rgba(212, 255, 63, 0.08);
-  border: 1px solid rgba(212, 255, 63, 0.4);
-  color: var(--ipe-lima);
+  background: rgba(157, 107, 255, 0.08);
+  border: 1px solid rgba(157, 107, 255, 0.4);
+  color: var(--lume-violeta);
 }
 
 .ficha-resumo {

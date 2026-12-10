@@ -10,7 +10,7 @@ import streamlit as st
 
 from app import atendente, banco, config, dados_exemplo, modo_demo, visual
 
-st.set_page_config(page_title="Banco Ipê - Atendimento", page_icon=":material/local_florist:")
+st.set_page_config(page_title="Banco Lume - Atendimento", page_icon=":material/local_fire_department:")
 visual.aplicar_estilo()
 
 # Perguntas prontas, mostradas enquanto a conversa está vazia: o visitante

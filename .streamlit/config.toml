@@ -1,20 +1,20 @@
 # Tema visual do app. O Streamlit lê este arquivo sozinho ao iniciar.
-# Fundo entre o preto e o azul-roxo escuro, com os neons tirados do nome do
-# banco: o ipê-rosa (magenta) e o ipê-amarelo (lima). Detalhes em app/estilo.css.
+# Fundo entre o preto e o azul-roxo escuro, com os neons do Banco Lume
+# ("lume" = luz): verde-água (principal) e violeta (apoio). Detalhes em app/estilo.css.
 
 [theme]
 base = "dark"
 
-# Magenta: botões, foco, seleção. Texto branco sobre ele tem contraste
-# 4,52:1, acima do mínimo de 4,5:1 recomendado para leitura (WCAG AA).
-primaryColor = "#E6007A"
+# Verde-água neon: botões, foco, seleção. Contraste de 15,2:1 sobre o fundo.
+# Texto em cima dele precisa ser escuro (o CSS cuida dos botões).
+primaryColor = "#2DFFC4"
 backgroundColor = "#0A0918"
 # Fundo secundário (caixas de texto, cartões): um azul-roxo um pouco mais claro.
 secondaryBackgroundColor = "#14122B"
 # Texto quase branco, puxado para o lilás: 16,9:1 sobre o fundo.
 textColor = "#EEECF8"
 borderColor = "#2A2650"
-linkColor = "#FF4FA3"
+linkColor = "#B794FF"
 dataframeBorderColor = "#2A2650"
 dataframeHeaderBackgroundColor = "#14122B"
 

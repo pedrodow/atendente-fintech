@@ -13,10 +13,11 @@ import streamlit as st
 ARQUIVO_CSS = Path(__file__).with_name("estilo.css")
 
 # As mesmas cores do tema, para os gráficos (o Altair não lê o config.toml).
-ROSA = "#E6007A"  # ipê-rosa neon: o que merece atenção
-# Barras fora de destaque: roxo apagado (2,9:1 sobre o fundo). Fica legível
-# porque cada barra também tem o número escrito na ponta.
-NEUTRO = "#5A5390"
+DESTAQUE = "#2DFFC4"  # verde-água neon: o que merece atenção
+VIOLETA = "#9D6BFF"  # violeta da marca: dados sem destaque (volume por dia)
+# Barras fora de destaque: cinza-lilás (3:1 sobre o fundo), diferente do
+# violeta da marca para não parecer destaque. Cada barra tem o número na ponta.
+NEUTRO = "#5E5A7A"
 TINTA = "#EEECF8"  # cor do texto (os números na ponta das barras)
 
 # Nomes amigáveis só para exibir; no banco continuam os valores curtos.
@@ -31,18 +32,12 @@ NOMES_CATEGORIA = {
 NOMES_PRIORIDADE = {"baixa": "Baixa", "media": "Média", "alta": "Alta", "urgente": "Urgente"}
 NOMES_SENTIMENTO = {"positivo": "Positivo", "neutro": "Neutro", "negativo": "Negativo"}
 
-# Logotipo: uma flor de ipê de 5 pétalas (magenta) com o miolo lima.
-# Cada pétala é a mesma elipse, girada de 72 em 72 graus (360 / 5).
+# Logotipo: uma chama de luz ("lume"). Uma gota verde-água com uma gota
+# menor, violeta, dentro: as duas cores da marca.
 LOGO_SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">'
-    '<g fill="#E6007A">'
-    '<ellipse cx="20" cy="10.5" rx="6" ry="9.5"/>'
-    '<ellipse cx="20" cy="10.5" rx="6" ry="9.5" transform="rotate(72 20 20)"/>'
-    '<ellipse cx="20" cy="10.5" rx="6" ry="9.5" transform="rotate(144 20 20)"/>'
-    '<ellipse cx="20" cy="10.5" rx="6" ry="9.5" transform="rotate(216 20 20)"/>'
-    '<ellipse cx="20" cy="10.5" rx="6" ry="9.5" transform="rotate(288 20 20)"/>'
-    "</g>"
-    '<circle cx="20" cy="20" r="5.5" fill="#D4FF3F" stroke="#0A0918" stroke-width="1.5"/>'
+    '<path fill="#2DFFC4" d="M20 2 C25 10 32 16 32 25 A12 12 0 0 1 8 25 C8 16 15 10 20 2 Z"/>'
+    '<path fill="#9D6BFF" d="M20 15 C23 19 26 22 26 27 A6 6 0 0 1 14 27 C14 22 17 19 20 15 Z"/>'
     "</svg>"
 )
 # O st.html filtra <svg> por segurança, então o desenho vai como imagem:
@@ -65,7 +60,7 @@ def cabecalho(titulo: str, subtitulo: str, selo: str | None = None) -> None:
     selo_html = f'<span class="selo"><span class="selo-ponto"></span>{escape(selo)}</span>' if selo else ""
     st.html(
         f'<header class="cabecalho">'
-        f'<div class="marca">{LOGO}<span class="marca-nome">Banco Ipê</span>{selo_html}</div>'
+        f'<div class="marca">{LOGO}<span class="marca-nome">Banco Lume</span>{selo_html}</div>'
         f'<h1 class="titulo">{escape(titulo)}</h1>'
         f'<p class="subtitulo">{escape(subtitulo)}</p>'
         f"</header>"

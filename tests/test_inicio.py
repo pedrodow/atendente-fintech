@@ -90,7 +90,7 @@ def test_pagina_abre_sem_erro_e_cria_o_banco(banco_teste, monkeypatch):
 
     assert not app.exception
     cabecalho = textos_html(app)
-    assert "Banco Ipê" in cabecalho
+    assert "Banco Lume" in cabecalho
     assert "Modo demonstração" in cabecalho
     assert banco_teste.exists()
 
