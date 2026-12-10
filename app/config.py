@@ -43,5 +43,9 @@ MODO_DEMO = ANTHROPIC_API_KEY == ""
 # Limite de segurança: evita que alguém gaste meus créditos no app publicado.
 MAX_MENSAGENS_POR_SESSAO = 20
 
+# Se o banco estiver vazio ao abrir o app, gera conversas fictícias de exemplo.
+# Os testes desligam isto para começar sempre com o banco vazio.
+GERAR_DADOS_EXEMPLO = True
+
 CAMINHO_BANCO = PASTA_PROJETO / "atendimento.db"
 CAMINHO_MANUAL = PASTA_PROJETO / "dados" / "manual_atendimento.md"

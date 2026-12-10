@@ -8,13 +8,17 @@ essas execuções fica em st.session_state (memória da aba do navegador).
 import anthropic
 import streamlit as st
 
-from app import atendente, banco, config, modo_demo
+from app import atendente, banco, config, dados_exemplo, modo_demo
 
 st.set_page_config(page_title="Banco Ipê - Atendimento", page_icon="🌳")
 
 # Garante que o atendimento.db e as tabelas existem antes de qualquer uso.
 conexao = banco.conectar()
 banco.criar_tabelas(conexao)
+# Banco vazio (ex.: o Streamlit Cloud reiniciou o app): gera os exemplos,
+# para o painel nunca aparecer vazio.
+if config.GERAR_DADOS_EXEMPLO:
+    dados_exemplo.popular_se_vazio(conexao)
 
 # Estado da sessão: criado só na primeira execução da aba.
 if "mensagens" not in st.session_state:
