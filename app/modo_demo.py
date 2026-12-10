@@ -134,7 +134,8 @@ def responder(pergunta: str) -> str:
 
 # Ordem importa: a primeira categoria que casar vence, e fraude vem primeiro.
 CATEGORIAS = [
-    ("fraude_seguranca", ["golpe", "fraude", "clonad", "roubad", "furtad", "nao reconhec", "suspeit", "invadid"]),
+    ("fraude_seguranca", ["golpe", "fraude", "clonad", "roubad", "furtad", "nao reconhec", "suspeit", "invadid",
+                          "pediram", "cvv"]),
     ("emprestimo", ["emprest", "financiamento", "credito pessoal"]),
     ("pix", ["pix"]),
     ("cartao", ["cartao", "fatura", "vencimento", "segunda via", "bloque", "contest", "compra"]),

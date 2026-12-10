@@ -48,6 +48,8 @@ def banco_teste(monkeypatch, tmp_path):
     """Troca o atendimento.db por um banco temporário durante o teste."""
     caminho = tmp_path / "atendimento.db"
     monkeypatch.setattr(config, "CAMINHO_BANCO", caminho)
+    # Sem dados de exemplo: cada teste começa com o banco vazio.
+    monkeypatch.setattr(config, "GERAR_DADOS_EXEMPLO", False)
     return caminho
 
 

@@ -1,4 +1,5 @@
 # Versões fixas: o deploy instala exatamente o que foi testado localmente.
+altair==6.4.0
 anthropic==2.19.0
 streamlit==1.68.0
 pandas==3.1.2
