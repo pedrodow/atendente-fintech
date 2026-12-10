@@ -24,7 +24,7 @@ def test_system_tem_instrucoes_manual_e_cache():
     texto = system[0]["text"]
 
     assert "Nunca peça senha" in texto
-    assert "Manual de Atendimento - Banco Ipê" in texto
+    assert "Manual de Atendimento - Banco Lume" in texto
     assert system[0]["cache_control"] == {"type": "ephemeral"}
 
 

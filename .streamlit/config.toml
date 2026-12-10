@@ -1,0 +1,36 @@
+# Tema visual do app. O Streamlit lê este arquivo sozinho ao iniciar.
+# Fundo entre o preto e o azul-roxo escuro, com os neons do Banco Lume
+# ("lume" = luz): verde-água (principal) e violeta (apoio). Detalhes em app/estilo.css.
+
+[theme]
+base = "dark"
+
+# Verde-água neon: botões, foco, seleção. Contraste de 15,2:1 sobre o fundo.
+# Texto em cima dele precisa ser escuro (o CSS cuida dos botões).
+primaryColor = "#2DFFC4"
+backgroundColor = "#0A0918"
+# Fundo secundário (caixas de texto, cartões): um azul-roxo um pouco mais claro.
+secondaryBackgroundColor = "#14122B"
+# Texto quase branco, puxado para o lilás: 16,9:1 sobre o fundo.
+textColor = "#EEECF8"
+borderColor = "#2A2650"
+linkColor = "#B794FF"
+dataframeBorderColor = "#2A2650"
+dataframeHeaderBackgroundColor = "#14122B"
+
+# Fontes do Google Fonts: Inter para o texto, Sora (geométrica) para títulos.
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+headingFont = "Sora:https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap"
+headingFontWeights = 700
+
+# Cantos arredondados; botões em formato de pílula.
+baseRadius = "0.75rem"
+buttonRadius = "full"
+
+[theme.sidebar]
+backgroundColor = "#0E0D22"
+secondaryBackgroundColor = "#14122B"
+
+[client]
+# Esconde o botão "Deploy" e o menu de desenvolvedor: o app fica com cara de produto.
+toolbarMode = "minimal"

@@ -24,7 +24,7 @@ REGRAS = [
     (
         ["senha", "cvv", "token", "codigo de seguranca"],
         "Por segurança, nunca envie senha, CVV, número completo do cartão ou código do token. "
-        "O Banco Ipê nunca pede esses dados, nem por chat, telefone ou WhatsApp. "
+        "O Banco Lume nunca pede esses dados, nem por chat, telefone ou WhatsApp. "
         "Posso ajudar em mais alguma coisa?",
     ),
     (
@@ -73,7 +73,7 @@ REGRAS = [
     ),
     (
         ["abrir", "abertura", "encerr", "tarifa", "taxa", "gratuit", "endereco", "telefone", "email", "conta"],
-        "A conta do Banco Ipê é gratuita: sem mensalidade e sem tarifa para Pix, TED ou boleto. "
+        "A conta do Banco Lume é gratuita: sem mensalidade e sem tarifa para Pix, TED ou boleto. "
         "Você altera endereço, e-mail e telefone em **Perfil > Meus dados**, e pode pedir o "
         "encerramento em **Perfil > Encerrar conta** (com saldo zero e sem fatura em aberto).",
     ),
@@ -88,7 +88,7 @@ REGRAS = [
     ),
     (
         ["oi", "ola", "bom dia", "boa tarde", "boa noite"],
-        "Olá! Sou o atendente virtual do Banco Ipê. Posso ajudar com Pix, cartão ou sua conta. "
+        "Olá! Sou o atendente virtual do Banco Lume. Posso ajudar com Pix, cartão ou sua conta. "
         "O que você precisa?",
     ),
 ]
@@ -168,9 +168,11 @@ def classificar(historico: list[dict]) -> Classificacao:
     texto = normalizar(" ".join(falas_cliente))
 
     categoria = "outros"
+    palavras_da_categoria = []
     for nome, palavras in CATEGORIAS:
         if contem_alguma(texto, palavras):
             categoria = nome
+            palavras_da_categoria = palavras
             break
 
     # Negativo vence positivo: "obrigado, mas isso é um absurdo" é negativo.
@@ -198,8 +200,11 @@ def classificar(historico: list[dict]) -> Classificacao:
         or fora_do_manual
     )
 
-    primeira_fala = falas_cliente[0] if falas_cliente else ""
-    resumo = f"{NOMES_CATEGORIA[categoria]}: \"{primeira_fala[:80]}\""
+    # O resumo cita a fala que definiu a categoria (ex.: a que fala de golpe),
+    # e não a primeira, que pode ser sobre outro assunto.
+    falas_do_assunto = [f for f in falas_cliente if contem_alguma(normalizar(f), palavras_da_categoria)]
+    fala_citada = (falas_do_assunto or falas_cliente or [""])[0]
+    resumo = f"{NOMES_CATEGORIA[categoria]}: \"{fala_citada[:80]}\""
 
     return Classificacao(
         categoria=categoria,

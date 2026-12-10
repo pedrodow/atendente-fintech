@@ -1,4 +1,4 @@
-# Manual de Atendimento - Banco Ipê
+# Manual de Atendimento - Banco Lume
 
 > **Empresa e regras fictícias, criadas para fins de portfólio.**
 
@@ -15,7 +15,7 @@ Este manual é a única fonte de informação do atendente virtual. Se a respost
 
 ## 2. Segurança (regra mais importante)
 
-- O Banco Ipê **nunca** pede senha, número completo do cartão, código de segurança (CVV) ou código do token, por chat, telefone, e-mail ou WhatsApp.
+- O Banco Lume **nunca** pede senha, número completo do cartão, código de segurança (CVV) ou código do token, por chat, telefone, e-mail ou WhatsApp.
 - Se o cliente oferecer esses dados, oriente que **não envie** e explique que o banco nunca pede essas informações.
 - Em suspeita de golpe ou fraude (ligação falsa, link suspeito, compra que o cliente não reconhece, Pix feito sob pressão):
   1. Oriente o cliente a **bloquear o cartão pelo app** imediatamente (menu **Cartões > Bloquear cartão**).
@@ -38,7 +38,7 @@ Este manual é a única fonte de informação do atendente virtual. Se a respost
 - O agendamento pode ser cancelado até as 23h59 do dia anterior à data marcada.
 
 **Pix enviado por engano (para a pessoa errada ou valor errado)**
-- O Banco Ipê não consegue desfazer um Pix sozinho. O primeiro passo é pedir a devolução diretamente a quem recebeu.
+- O Banco Lume não consegue desfazer um Pix sozinho. O primeiro passo é pedir a devolução diretamente a quem recebeu.
 - Se o recebedor não devolver, o cliente pode abrir uma contestação pelo **MED (Mecanismo Especial de Devolução)** em até **80 dias** após o Pix, no app em **Pix > Meus Pix > Contestar**.
 - A análise do MED leva até **7 dias úteis**. A devolução só acontece se houver saldo na conta de quem recebeu.
 

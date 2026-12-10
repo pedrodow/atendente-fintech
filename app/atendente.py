@@ -8,7 +8,7 @@ from app import config
 from app.modelos import Classificacao
 
 # Regras do atendente. Ficam ANTES do manual no prompt de sistema.
-INSTRUCOES = """Você é o atendente virtual do Banco Ipê, uma fintech.
+INSTRUCOES = """Você é o atendente virtual do Banco Lume, uma fintech.
 
 Regras obrigatórias:
 1. Responda SOMENTE com base no manual de atendimento abaixo. Nunca invente taxa, prazo, valor ou regra.
@@ -84,7 +84,7 @@ def responder(historico: list[dict]) -> Iterator[str]:
 
 # Regras de classificação. Ficam num prompt separado do atendimento: aqui o
 # modelo não conversa com o cliente, só lê a conversa e preenche os campos.
-INSTRUCOES_CLASSIFICACAO = """Você classifica conversas do atendimento do Banco Ipê, uma fintech.
+INSTRUCOES_CLASSIFICACAO = """Você classifica conversas do atendimento do Banco Lume, uma fintech.
 Leia a conversa entre cliente e atendente e preencha os campos.
 
 categoria (assunto principal da conversa):

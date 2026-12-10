@@ -69,6 +69,11 @@ def classificacoes_no_banco(caminho):
         ).fetchall()
 
 
+def textos_html(app):
+    """Junta o HTML de todos os st.html da página principal (cabeçalho, estilo...)."""
+    return " ".join(elemento.value for elemento in app.main.html)
+
+
 def erro_de_conexao():
     return anthropic.APIConnectionError(request=httpx2.Request("POST", "https://api.anthropic.com"))
 
@@ -84,8 +89,9 @@ def test_pagina_abre_sem_erro_e_cria_o_banco(banco_teste, monkeypatch):
     app = abrir_app()
 
     assert not app.exception
-    assert "Banco Ipê" in app.title[0].value
-    assert "Modo demonstração" in app.info[0].value
+    cabecalho = textos_html(app)
+    assert "Banco Lume" in cabecalho
+    assert "Modo demonstração" in cabecalho
     assert banco_teste.exists()
 
 
@@ -178,7 +184,9 @@ def test_golpe_no_modo_demo_e_classificado_como_fraude_urgente(banco_teste, monk
     app.chat_input[0].set_value("Caí num golpe, usaram meu cartão").run()
 
     assert classificacoes_no_banco(banco_teste)[0][1:] == ("fraude_seguranca", "urgente", 1, "demo")
-    assert "fraude_seguranca" in app.sidebar.markdown[0].value
+    ficha = app.sidebar.html[0].value
+    assert "Fraude e segurança" in ficha
+    assert "Urgente" in ficha
 
 
 def test_conversa_e_reclassificada_sem_duplicar_linha(banco_teste, monkeypatch):
@@ -224,3 +232,30 @@ def test_recusa_na_classificacao_usa_as_regras(banco_teste, monkeypatch):
     app.chat_input[0].set_value("Qual o limite do Pix?").run()
 
     assert classificacoes_no_banco(banco_teste)[0][4] == "demo"
+
+
+# --- Visual ---
+
+
+def test_botao_de_sugestao_envia_a_pergunta(banco_teste, monkeypatch):
+    monkeypatch.setattr(config, "MODO_DEMO", True)
+    app = abrir_app()
+
+    sugestao = next(botao for botao in app.button if botao.label == "Acho que caí num golpe")
+    sugestao.click().run()
+
+    assert mensagens_no_banco(banco_teste)[0] == (1, "cliente", "Acho que caí num golpe")
+    assert classificacoes_no_banco(banco_teste)[0][1] == "fraude_seguranca"
+    # Com a conversa começada, as sugestões somem.
+    assert not any(botao.label == "Acho que caí num golpe" for botao in app.button)
+
+
+def test_fala_do_cliente_nao_vira_html_na_ficha(banco_teste, monkeypatch):
+    monkeypatch.setattr(config, "MODO_DEMO", True)
+    app = abrir_app()
+
+    app.chat_input[0].set_value("<img src=x onerror=alert(1)> meu pix").run()
+
+    ficha = app.sidebar.html[0].value
+    assert "<img" not in ficha
+    assert "&lt;img" in ficha

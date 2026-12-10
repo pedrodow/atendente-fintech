@@ -112,3 +112,16 @@ def test_classificacao_olha_a_conversa_inteira():
     historico = conversa("Qual o limite do Pix?") + conversa("Acho que caí num golpe")
 
     assert modo_demo.classificar(historico).categoria == "fraude_seguranca"
+
+
+def test_resumo_cita_a_fala_que_definiu_a_categoria():
+    historico = [
+        {"autor": "cliente", "texto": "Qual o limite do Pix?"},
+        {"autor": "atendente", "texto": "O limite é R$ 5.000,00 de dia."},
+        {"autor": "cliente", "texto": "Acho que caí num golpe"},
+    ]
+
+    classificacao = modo_demo.classificar(historico)
+
+    assert classificacao.categoria == "fraude_seguranca"
+    assert "caí num golpe" in classificacao.resumo
