@@ -14,8 +14,10 @@ ARQUIVO_CSS = Path(__file__).with_name("estilo.css")
 
 # As mesmas cores do tema, para os gráficos (o Altair não lê o config.toml).
 ROSA = "#E6007A"  # ipê-rosa neon: o que merece atenção
-NEUTRO = "#E8DCE4"  # barras que não estão em destaque
-TINTA = "#1B1022"  # cor do texto (os números na ponta das barras)
+# Barras fora de destaque: roxo apagado (2,9:1 sobre o fundo). Fica legível
+# porque cada barra também tem o número escrito na ponta.
+NEUTRO = "#5A5390"
+TINTA = "#EEECF8"  # cor do texto (os números na ponta das barras)
 
 # Nomes amigáveis só para exibir; no banco continuam os valores curtos.
 NOMES_CATEGORIA = {
@@ -40,7 +42,7 @@ LOGO_SVG = (
     '<ellipse cx="20" cy="10.5" rx="6" ry="9.5" transform="rotate(216 20 20)"/>'
     '<ellipse cx="20" cy="10.5" rx="6" ry="9.5" transform="rotate(288 20 20)"/>'
     "</g>"
-    '<circle cx="20" cy="20" r="5.5" fill="#D4FF3F" stroke="#1B1022" stroke-width="1.5"/>'
+    '<circle cx="20" cy="20" r="5.5" fill="#D4FF3F" stroke="#0A0918" stroke-width="1.5"/>'
     "</svg>"
 )
 # O st.html filtra <svg> por segurança, então o desenho vai como imagem:
