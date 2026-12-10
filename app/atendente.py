@@ -58,7 +58,8 @@ def responder(historico: list[dict]) -> Iterator[str]:
     """
     cliente_api = anthropic.Anthropic(api_key=config.ANTHROPIC_API_KEY)
 
-    with cliente_api.messages.stream(
+    # client.beta: o "fallback" ainda é um recurso beta da API.
+    with cliente_api.beta.messages.stream(
         model=config.MODELO_CLAUDE,
         # Respostas de atendimento são curtas; o teto evita gasto inesperado.
         max_tokens=4096,
@@ -66,12 +67,18 @@ def responder(historico: list[dict]) -> Iterator[str]:
         messages=montar_mensagens(historico),
         # Esforço baixo: pergunta de atendimento é simples; fica mais rápido e barato.
         output_config={"effort": "low"},
+        # Fallback: se os filtros de segurança do modelo recusarem um pedido
+        # legítimo por engano, a própria API tenta de novo num modelo
+        # alternativo, dentro desta mesma chamada. "default" = a Anthropic
+        # escolhe o modelo certo para o tipo de recusa.
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
     ) as stream:
         for pedaco in stream.text_stream:
             yield pedaco
         resposta_final = stream.get_final_message()
 
-    # O modelo pode recusar um pedido por segurança (stop_reason "refusal").
+    # Recusa final: só acontece se o modelo alternativo também recusou.
     # Nesse caso mostramos uma mensagem amigável no lugar do texto.
     if resposta_final.stop_reason == "refusal":
         yield MENSAGEM_RECUSA
