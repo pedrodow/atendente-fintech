@@ -1,4 +1,4 @@
-"""Modo demonstração: respostas por palavras-chave, sem chamar a API.
+"""Modo demonstração: respostas e classificação por palavras-chave, sem chamar a API.
 
 Usado quando não há chave de API (ex.: link público) ou quando a API falha.
 As respostas foram escritas à mão a partir do manual de atendimento.
@@ -6,6 +6,8 @@ As respostas foram escritas à mão a partir do manual de atendimento.
 
 import re
 import unicodedata
+
+from app.modelos import Classificacao
 
 # Regras na ORDEM em que são testadas: a primeira que casar responde.
 # Por isso fraude vem primeiro: "caí num golpe no Pix" tem que ser tratado
@@ -81,6 +83,10 @@ REGRAS = [
         "às 20h, e sábado, das 9h às 15h. Casos de fraude são atendidos 24 horas.",
     ),
     (
+        ["obrigad", "valeu", "resolveu"],
+        "Por nada! Fico feliz em ajudar. Se precisar de algo mais sobre Pix, cartão ou conta, é só chamar.",
+    ),
+    (
         ["oi", "ola", "bom dia", "boa tarde", "boa noite"],
         "Olá! Sou o atendente virtual do Banco Ipê. Posso ajudar com Pix, cartão ou sua conta. "
         "O que você precisa?",
@@ -120,3 +126,84 @@ def responder(pergunta: str) -> str:
         if any(contem_palavra(texto, palavra) for palavra in palavras_chave):
             return resposta
     return RESPOSTA_PADRAO
+
+
+# ---------------------------------------------------------------------------
+# Classificação por regras (mesmo formato da classificação feita pela IA)
+# ---------------------------------------------------------------------------
+
+# Ordem importa: a primeira categoria que casar vence, e fraude vem primeiro.
+CATEGORIAS = [
+    ("fraude_seguranca", ["golpe", "fraude", "clonad", "roubad", "furtad", "nao reconhec", "suspeit", "invadid"]),
+    ("emprestimo", ["emprest", "financiamento", "credito pessoal"]),
+    ("pix", ["pix"]),
+    ("cartao", ["cartao", "fatura", "vencimento", "segunda via", "bloque", "contest", "compra"]),
+    ("conta", ["conta", "abrir", "abertura", "encerr", "tarifa", "taxa", "endereco", "telefone", "email"]),
+]
+
+NOMES_CATEGORIA = {
+    "fraude_seguranca": "Suspeita de golpe ou fraude",
+    "emprestimo": "Dúvida sobre empréstimo",
+    "pix": "Dúvida sobre Pix",
+    "cartao": "Dúvida sobre cartão",
+    "conta": "Dúvida sobre a conta",
+    "outros": "Assunto geral",
+}
+
+PALAVRAS_NEGATIVAS = ["absurdo", "pessim", "horrivel", "raiva", "irritad", "ridicul", "cansad",
+                      "nao consigo", "problema", "demora", "reclama", "golpe", "roubad"]
+PALAVRAS_POSITIVAS = ["obrigad", "otimo", "excelente", "perfeito", "valeu", "resolveu", "gostei"]
+PALAVRAS_ACAO = ["engano", "errad", "devolu", "contest", "segunda via", "perdi", "bloque"]
+PALAVRAS_PEDE_HUMANO = ["atendente", "humano", "pessoa", "reclama"]
+
+
+def contem_alguma(texto_normalizado: str, palavras: list[str]) -> bool:
+    return any(contem_palavra(texto_normalizado, palavra) for palavra in palavras)
+
+
+def classificar(historico: list[dict]) -> Classificacao:
+    """Classifica a conversa por regras simples, olhando só as falas do cliente."""
+    falas_cliente = [m["texto"] for m in historico if m["autor"] == "cliente"]
+    texto = normalizar(" ".join(falas_cliente))
+
+    categoria = "outros"
+    for nome, palavras in CATEGORIAS:
+        if contem_alguma(texto, palavras):
+            categoria = nome
+            break
+
+    # Negativo vence positivo: "obrigado, mas isso é um absurdo" é negativo.
+    if contem_alguma(texto, PALAVRAS_NEGATIVAS):
+        sentimento = "negativo"
+    elif contem_alguma(texto, PALAVRAS_POSITIVAS):
+        sentimento = "positivo"
+    else:
+        sentimento = "neutro"
+
+    if categoria == "fraude_seguranca":
+        prioridade = "urgente"  # regra do manual: golpe é sempre urgente
+    elif sentimento == "negativo":
+        prioridade = "alta"
+    elif contem_alguma(texto, PALAVRAS_ACAO):
+        prioridade = "media"
+    else:
+        prioridade = "baixa"
+
+    # O atendente demo respondeu "não encontrei no manual"? Então vai para humano.
+    fora_do_manual = any(m["texto"] == RESPOSTA_PADRAO for m in historico if m["autor"] == "atendente")
+    precisa_humano = (
+        categoria in ("fraude_seguranca", "emprestimo")
+        or contem_alguma(texto, PALAVRAS_PEDE_HUMANO)
+        or fora_do_manual
+    )
+
+    primeira_fala = falas_cliente[0] if falas_cliente else ""
+    resumo = f"{NOMES_CATEGORIA[categoria]}: \"{primeira_fala[:80]}\""
+
+    return Classificacao(
+        categoria=categoria,
+        prioridade=prioridade,
+        sentimento=sentimento,
+        precisa_humano=precisa_humano,
+        resumo=resumo,
+    )

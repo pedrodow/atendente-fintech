@@ -13,6 +13,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from app import atendente, config
+from app.modelos import Classificacao
 
 # Caminho absoluto: o AppTest procuraria "Inicio.py" dentro de tests/.
 PAGINA_INICIAL = Path(__file__).resolve().parent.parent / "Inicio.py"
@@ -20,6 +21,26 @@ PAGINA_INICIAL = Path(__file__).resolve().parent.parent / "Inicio.py"
 # O padrão do AppTest é 3 s. A primeira renderização com streaming carrega
 # módulos e passa disso em máquinas lentas (como a do CI); 10 s dá folga.
 TEMPO_LIMITE = 10
+
+
+@pytest.fixture(autouse=True)
+def proibe_api_real(monkeypatch):
+    """Roda em TODO teste deste arquivo: se algum código chamar a API de
+    verdade sem o teste ter trocado a função por uma falsa, o teste falha.
+
+    O AppTest roda a página em outra thread e engole erros lançados lá dentro,
+    então anotamos cada chamada e conferimos no fim do teste.
+    """
+    chamadas = []
+
+    def chamada_proibida(*args, **kwargs):
+        chamadas.append("API real")
+        raise RuntimeError("O teste tentou chamar a API real.")
+
+    monkeypatch.setattr(atendente, "responder", chamada_proibida)
+    monkeypatch.setattr(atendente, "classificar", chamada_proibida)
+    yield
+    assert not chamadas, "O teste tentou chamar a API real."
 
 
 @pytest.fixture
@@ -37,6 +58,22 @@ def abrir_app():
 def mensagens_no_banco(caminho):
     with sqlite3.connect(caminho) as conexao:
         return conexao.execute("SELECT conversa_id, autor, texto FROM mensagens ORDER BY id").fetchall()
+
+
+def classificacoes_no_banco(caminho):
+    with sqlite3.connect(caminho) as conexao:
+        return conexao.execute(
+            "SELECT conversa_id, categoria, prioridade, precisa_humano, modo FROM classificacoes"
+        ).fetchall()
+
+
+def erro_de_conexao():
+    return anthropic.APIConnectionError(request=httpx2.Request("POST", "https://api.anthropic.com"))
+
+
+CLASSIFICACAO_FALSA = Classificacao(
+    categoria="pix", prioridade="baixa", sentimento="neutro", precisa_humano=False, resumo="Dúvida sobre limite."
+)
 
 
 def test_pagina_abre_sem_erro_e_cria_o_banco(banco_teste, monkeypatch):
@@ -71,22 +108,28 @@ def test_resposta_da_ia_em_streaming_e_salva_inteira(banco_teste, monkeypatch):
         yield "noturno é R$ 1.000,00."
 
     monkeypatch.setattr(atendente, "responder", responder_falso)
+    monkeypatch.setattr(atendente, "classificar", lambda historico: CLASSIFICACAO_FALSA)
     app = abrir_app()
 
     app.chat_input[0].set_value("E à noite?").run()
 
     salvas = mensagens_no_banco(banco_teste)
     assert salvas[1][1:] == ("atendente", "O limite noturno é R$ 1.000,00.")
+    assert classificacoes_no_banco(banco_teste)[0][1:] == ("pix", "baixa", 0, "ia")
 
 
 def test_erro_da_api_cai_no_modo_demo_com_aviso(banco_teste, monkeypatch):
     monkeypatch.setattr(config, "MODO_DEMO", False)
 
     def responder_sem_internet(historico):
-        raise anthropic.APIConnectionError(request=httpx2.Request("POST", "https://api.anthropic.com"))
+        raise erro_de_conexao()
         yield  # torna a função um gerador, como a de verdade
 
+    def classificar_sem_internet(historico):
+        raise erro_de_conexao()
+
     monkeypatch.setattr(atendente, "responder", responder_sem_internet)
+    monkeypatch.setattr(atendente, "classificar", classificar_sem_internet)
     app = abrir_app()
 
     app.chat_input[0].set_value("Qual o limite do Pix?").run()
@@ -121,3 +164,61 @@ def test_nova_conversa_limpa_a_tela_e_cria_outra_conversa(banco_teste, monkeypat
 
     conversas = {conversa_id for conversa_id, _, _ in mensagens_no_banco(banco_teste)}
     assert len(conversas) == 2
+
+
+# --- Classificação ---
+
+
+def test_golpe_no_modo_demo_e_classificado_como_fraude_urgente(banco_teste, monkeypatch):
+    monkeypatch.setattr(config, "MODO_DEMO", True)
+    app = abrir_app()
+
+    app.chat_input[0].set_value("Caí num golpe, usaram meu cartão").run()
+
+    assert classificacoes_no_banco(banco_teste)[0][1:] == ("fraude_seguranca", "urgente", 1, "demo")
+    assert "fraude_seguranca" in app.sidebar.markdown[0].value
+
+
+def test_conversa_e_reclassificada_sem_duplicar_linha(banco_teste, monkeypatch):
+    monkeypatch.setattr(config, "MODO_DEMO", True)
+    app = abrir_app()
+
+    app.chat_input[0].set_value("Qual o limite do Pix?").run()
+    app.chat_input[0].set_value("Acho que caí num golpe").run()
+
+    classificacoes = classificacoes_no_banco(banco_teste)
+    assert len(classificacoes) == 1  # upsert: atualizou, não duplicou
+    assert classificacoes[0][1] == "fraude_seguranca"
+
+
+def test_classificacao_com_erro_da_api_usa_as_regras(banco_teste, monkeypatch):
+    monkeypatch.setattr(config, "MODO_DEMO", False)
+
+    def responder_falso(historico):
+        yield "Bloqueie o cartão agora."
+
+    def classificar_sem_internet(historico):
+        raise erro_de_conexao()
+
+    monkeypatch.setattr(atendente, "responder", responder_falso)
+    monkeypatch.setattr(atendente, "classificar", classificar_sem_internet)
+    app = abrir_app()
+
+    app.chat_input[0].set_value("Caí num golpe").run()
+
+    assert classificacoes_no_banco(banco_teste)[0][1:] == ("fraude_seguranca", "urgente", 1, "demo")
+
+
+def test_recusa_na_classificacao_usa_as_regras(banco_teste, monkeypatch):
+    monkeypatch.setattr(config, "MODO_DEMO", False)
+
+    def responder_falso(historico):
+        yield "O limite é R$ 5.000,00 de dia."
+
+    monkeypatch.setattr(atendente, "responder", responder_falso)
+    monkeypatch.setattr(atendente, "classificar", lambda historico: None)  # None = recusa
+    app = abrir_app()
+
+    app.chat_input[0].set_value("Qual o limite do Pix?").run()
+
+    assert classificacoes_no_banco(banco_teste)[0][4] == "demo"
