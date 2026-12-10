@@ -1,0 +1,14 @@
+# Segredos: a chave da API nunca vai para o GitHub
+.env
+.streamlit/secrets.toml
+
+# Banco local (é recriado pelo app; não versionar dados)
+*.db
+
+# Escopo pessoal (instruções para o Claude Code, com dados pessoais): fica só na máquina
+CLAUDE.md
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
