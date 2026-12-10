@@ -1,13 +1,11 @@
-"""Chamadas à API do Claude: responder o cliente com streaming.
-
-A classificação da conversa entra aqui na Etapa 4.
-"""
+"""Chamadas à API do Claude: responder o cliente (streaming) e classificar a conversa."""
 
 from collections.abc import Iterator
 
 import anthropic
 
 from app import config
+from app.modelos import Classificacao
 
 # Regras do atendente. Ficam ANTES do manual no prompt de sistema.
 INSTRUCOES = """Você é o atendente virtual do Banco Ipê, uma fintech.
@@ -82,3 +80,67 @@ def responder(historico: list[dict]) -> Iterator[str]:
     # Nesse caso mostramos uma mensagem amigável no lugar do texto.
     if resposta_final.stop_reason == "refusal":
         yield MENSAGEM_RECUSA
+
+
+# Regras de classificação. Ficam num prompt separado do atendimento: aqui o
+# modelo não conversa com o cliente, só lê a conversa e preenche os campos.
+INSTRUCOES_CLASSIFICACAO = """Você classifica conversas do atendimento do Banco Ipê, uma fintech.
+Leia a conversa entre cliente e atendente e preencha os campos.
+
+categoria (assunto principal da conversa):
+- pix: limites, Pix agendado, Pix enviado por engano, MED
+- cartao: bloqueio, segunda via, fatura, vencimento, contestação de compra, limite do cartão
+- conta: abertura, encerramento, tarifas, alteração de dados
+- emprestimo: empréstimo, financiamento, crédito pessoal
+- fraude_seguranca: golpe, fraude, compra não reconhecida, cartão clonado, roubo, pedido de senha ou código
+- outros: saudação sem assunto, ou assunto que não se encaixa acima
+
+prioridade:
+- urgente: qualquer suspeita de golpe ou fraude (sempre urgente)
+- alta: dinheiro do cliente em risco ou parado, reclamação formal, cliente muito irritado
+- media: problema que precisa de uma ação (contestar, pedir devolução, segunda via, bloqueio)
+- baixa: dúvida apenas informativa
+
+sentimento: o tom do CLIENTE (não do atendente): positivo, neutro ou negativo.
+
+precisa_humano: true se houver fraude ou golpe, reclamação formal, cliente muito irritado,
+pedido para falar com uma pessoa, assunto que não está no manual, empréstimo, ou troca de nome ou CPF.
+
+resumo: uma frase curta em português dizendo o que o cliente quer."""
+
+
+def montar_transcricao(historico: list[dict]) -> str:
+    """Transforma o histórico num texto único, como uma transcrição.
+
+    Para classificar, a IA não continua a conversa: ela lê a conversa inteira
+    como um documento. Por isso tudo vai numa única mensagem do usuário.
+    """
+    linhas = [f"{m['autor'].capitalize()}: {m['texto']}" for m in historico]
+    return "<conversa>\n" + "\n".join(linhas) + "\n</conversa>"
+
+
+def classificar(historico: list[dict]) -> Classificacao | None:
+    """Classifica a conversa com saída estruturada.
+
+    Devolve None se o modelo recusar (quem chama usa o modo demo nesse caso).
+    Erros da API sobem para quem chama.
+    """
+    cliente_api = anthropic.Anthropic(api_key=config.ANTHROPIC_API_KEY)
+
+    # messages.parse: a API é obrigada a responder no formato de Classificacao
+    # (JSON Schema gerado pelo Pydantic), e o SDK já valida e converte a
+    # resposta num objeto Classificacao.
+    resposta = cliente_api.beta.messages.parse(
+        model=config.MODELO_CLAUDE,
+        max_tokens=1024,
+        system=INSTRUCOES_CLASSIFICACAO,
+        messages=[{"role": "user", "content": montar_transcricao(historico)}],
+        output_format=Classificacao,
+        output_config={"effort": "low"},
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
+    )
+
+    if resposta.stop_reason == "refusal":
+        return None
+    return resposta.parsed_output

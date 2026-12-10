@@ -96,4 +96,39 @@ if pergunta:
     banco.salvar_mensagem(conexao, conversa_id, "atendente", resposta)
     st.session_state.mensagens.append({"autor": "atendente", "texto": resposta})
 
+    # 5. Reclassifica a conversa inteira (a cada mensagem nova do cliente).
+    classificacao = None
+    modo = "demo"
+    if not config.MODO_DEMO:
+        with st.spinner("Classificando a conversa..."):
+            try:
+                classificacao = atendente.classificar(st.session_state.mensagens)
+                modo = "ia"
+            except anthropic.APIError:
+                # A resposta ao cliente já saiu; se só a classificação falhar,
+                # usamos as regras do modo demo. A coluna "modo" registra isso.
+                classificacao = None
+    if classificacao is None:  # modo demo, erro da API ou recusa do modelo
+        classificacao = modo_demo.classificar(st.session_state.mensagens)
+        modo = "demo"
+
+    # model_dump() transforma o objeto Pydantic num dicionário; o ** passa
+    # cada campo como argumento com o mesmo nome (categoria=..., prioridade=...).
+    banco.salvar_classificacao(conexao, conversa_id, **classificacao.model_dump(), modo=modo)
+
+# Barra lateral: a classificação atual desta conversa, lida do banco.
+if st.session_state.conversa_id is not None:
+    atual = banco.buscar_classificacao(conexao, st.session_state.conversa_id)
+    if atual:
+        with st.sidebar:
+            st.subheader("Classificação desta conversa")
+            st.markdown(
+                f"**Categoria:** {atual['categoria']}  \n"
+                f"**Prioridade:** {atual['prioridade']}  \n"
+                f"**Sentimento:** {atual['sentimento']}  \n"
+                f"**Precisa de humano:** {'sim' if atual['precisa_humano'] else 'não'}  \n"
+                f"**Resumo:** {atual['resumo']}"
+            )
+            st.caption(f"Classificado por: {'IA' if atual['modo'] == 'ia' else 'regras (modo demo)'}")
+
 conexao.close()

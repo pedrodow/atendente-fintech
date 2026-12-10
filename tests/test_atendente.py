@@ -26,3 +26,14 @@ def test_system_tem_instrucoes_manual_e_cache():
     assert "Nunca peça senha" in texto
     assert "Manual de Atendimento - Banco Ipê" in texto
     assert system[0]["cache_control"] == {"type": "ephemeral"}
+
+
+def test_transcricao_junta_a_conversa_num_texto_so():
+    historico = [
+        {"autor": "cliente", "texto": "Caí num golpe"},
+        {"autor": "atendente", "texto": "Bloqueie o cartão."},
+    ]
+
+    assert atendente.montar_transcricao(historico) == (
+        "<conversa>\nCliente: Caí num golpe\nAtendente: Bloqueie o cartão.\n</conversa>"
+    )
