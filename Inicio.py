@@ -2,9 +2,13 @@
 
 import streamlit as st
 
-from app import config
+from app import banco, config
 
 st.set_page_config(page_title="Banco Ipê - Atendimento", page_icon="🌳")
+
+# Garante que o atendimento.db e as tabelas existem antes de qualquer uso.
+conexao = banco.conectar()
+banco.criar_tabelas(conexao)
 
 st.title("Banco Ipê - Atendimento virtual")
 
