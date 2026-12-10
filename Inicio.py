@@ -8,9 +8,14 @@ essas execuções fica em st.session_state (memória da aba do navegador).
 import anthropic
 import streamlit as st
 
-from app import atendente, banco, config, dados_exemplo, modo_demo
+from app import atendente, banco, config, dados_exemplo, modo_demo, visual
 
-st.set_page_config(page_title="Banco Ipê - Atendimento", page_icon="🌳")
+st.set_page_config(page_title="Banco Ipê - Atendimento", page_icon=":material/local_florist:")
+visual.aplicar_estilo()
+
+# Perguntas prontas, mostradas enquanto a conversa está vazia: o visitante
+# entende na hora o que o atendente sabe responder.
+SUGESTOES = ["Qual o limite do Pix?", "Como tirar segunda via?", "Acho que caí num golpe"]
 
 # Garante que o atendimento.db e as tabelas existem antes de qualquer uso.
 conexao = banco.conectar()
@@ -26,18 +31,21 @@ if "mensagens" not in st.session_state:
     st.session_state.conversa_id = None  # a conversa só nasce no banco na 1ª mensagem
     st.session_state.enviadas = 0  # conta TODAS as mensagens da aba, para o limite
 
-st.title("Banco Ipê - Atendimento virtual")
-
-# Aviso visível: sem chave, as respostas não vêm da IA.
+visual.cabecalho(
+    "Como podemos ajudar?",
+    "Tire dúvidas sobre Pix, cartão e conta. As respostas seguem o manual de atendimento do banco.",
+    # Aviso visível: sem chave, as respostas não vêm da IA.
+    selo="Modo demonstração" if config.MODO_DEMO else "Atendimento com IA",
+)
 if config.MODO_DEMO:
-    st.info("Modo demonstração: sem chave de API, respostas simples por palavras-chave.")
+    st.caption("Sem chave de API: respostas simples por palavras-chave.")
 else:
     st.caption(f"Modelo: {config.MODELO_CLAUDE}")
 
 with st.sidebar:
     # "Nova conversa" limpa a tela, mas NÃO zera o contador do limite:
     # senão bastaria clicar aqui para mandar mensagens sem fim.
-    if st.button("Nova conversa", use_container_width=True):
+    if st.button("Nova conversa", type="primary", icon=":material/add:", width="stretch"):
         st.session_state.mensagens = []
         st.session_state.conversa_id = None
 
@@ -55,9 +63,21 @@ if limite_atingido:
         "demonstração. Obrigado por testar!"
     )
 
-pergunta = st.chat_input("Digite sua dúvida sobre Pix, cartão ou conta", disabled=limite_atingido)
+# Sugestões só com a conversa vazia. Ficam num st.empty() para sumirem
+# na mesma hora em que a primeira pergunta é enviada.
+sugestao = None
+area_sugestoes = st.empty()
+if not st.session_state.mensagens and not limite_atingido:
+    with area_sugestoes.container():
+        for coluna, texto in zip(st.columns(len(SUGESTOES)), SUGESTOES):
+            if coluna.button(texto, width="stretch"):
+                sugestao = texto
+
+# A pergunta vem da caixa de texto OU de um botão de sugestão.
+pergunta = st.chat_input("Digite sua dúvida sobre Pix, cartão ou conta", disabled=limite_atingido) or sugestao
 
 if pergunta:
+    area_sugestoes.empty()
     st.session_state.enviadas += 1
 
     # 1. Cria a conversa no banco na primeira mensagem.
@@ -125,14 +145,6 @@ if st.session_state.conversa_id is not None:
     atual = banco.buscar_classificacao(conexao, st.session_state.conversa_id)
     if atual:
         with st.sidebar:
-            st.subheader("Classificação desta conversa")
-            st.markdown(
-                f"**Categoria:** {atual['categoria']}  \n"
-                f"**Prioridade:** {atual['prioridade']}  \n"
-                f"**Sentimento:** {atual['sentimento']}  \n"
-                f"**Precisa de humano:** {'sim' if atual['precisa_humano'] else 'não'}  \n"
-                f"**Resumo:** {atual['resumo']}"
-            )
-            st.caption(f"Classificado por: {'IA' if atual['modo'] == 'ia' else 'regras (modo demo)'}")
+            st.html(visual.ficha_classificacao(atual))
 
 conexao.close()

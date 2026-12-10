@@ -1,0 +1,36 @@
+# Tema visual do app. O Streamlit lê este arquivo sozinho ao iniciar.
+# Cores tiradas do nome do banco: o ipê-rosa (magenta neon) e o ipê-amarelo
+# (lima neon), sobre fundo branco. Os detalhes finos ficam em app/estilo.css.
+
+[theme]
+base = "light"
+
+# Magenta neon: botões, foco, seleção. Texto branco sobre ele tem contraste
+# 4,52:1, acima do mínimo de 4,5:1 recomendado para leitura (WCAG AA).
+primaryColor = "#E6007A"
+backgroundColor = "#FFFFFF"
+# Fundo secundário (barra lateral, caixas de texto): branco com um toque de rosa.
+secondaryBackgroundColor = "#FAF5F8"
+# Texto quase preto, puxado para o roxo, para combinar com o magenta.
+textColor = "#1B1022"
+borderColor = "#EDE3EA"
+linkColor = "#B8005F"
+dataframeBorderColor = "#EDE3EA"
+dataframeHeaderBackgroundColor = "#FAF5F8"
+
+# Fontes do Google Fonts: Inter para o texto, Sora (geométrica) para títulos.
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+headingFont = "Sora:https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap"
+headingFontWeights = 700
+
+# Cantos arredondados; botões em formato de pílula.
+baseRadius = "0.75rem"
+buttonRadius = "full"
+
+[theme.sidebar]
+backgroundColor = "#FAF5F8"
+secondaryBackgroundColor = "#FFFFFF"
+
+[client]
+# Esconde o botão "Deploy" e o menu de desenvolvedor: o app fica com cara de produto.
+toolbarMode = "minimal"

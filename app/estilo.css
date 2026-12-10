@@ -1,0 +1,335 @@
+/* Estilo do Banco Ipê, por cima do tema de .streamlit/config.toml.
+   Os seletores [data-testid="..."] são os nomes que o próprio Streamlit dá
+   aos elementos. Eles podem mudar entre versões: por isso a versão do
+   Streamlit está fixa no requirements.txt. */
+
+/* Cores em um lugar só. Lima nunca vira texto nem linha sobre branco
+   (contraste 1,16:1, ilegível): só fundo, com texto escuro por cima. */
+:root {
+  --ipe-rosa: #E6007A;
+  --ipe-rosa-escuro: #B8005F;
+  --ipe-lima: #D4FF3F;
+  --lima-claro: #F3FFD1;
+  --tinta: #1B1022;
+  --tinta-suave: #6B5A73;
+  --borda: #EDE3EA;
+  --fundo-suave: #FAF5F8;
+  --brilho-rosa: 0 0 0 1px rgba(230, 0, 122, 0.28), 0 12px 32px -14px rgba(230, 0, 122, 0.45);
+}
+
+/* ---------- Estrutura da página ---------- */
+
+/* Faixa fina no topo da janela: o "neon" da marca, do rosa ao lima. */
+[data-testid="stDecoration"] {
+  background: linear-gradient(90deg, var(--ipe-rosa), var(--ipe-lima));
+  height: 4px;
+}
+
+[data-testid="stHeader"] {
+  background: transparent;
+}
+
+[data-testid="stMainBlockContainer"] {
+  padding-top: 2.5rem;
+}
+
+/* ---------- Cabeçalho (app/visual.py: cabecalho) ---------- */
+
+.cabecalho {
+  margin-bottom: 0.5rem;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.6rem;
+}
+
+.marca-logo {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+
+.marca-nome {
+  font-family: "Sora", sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+  color: var(--tinta);
+}
+
+/* Selo em pílula (ex.: "Modo demonstração"), empurrado para a direita. */
+.selo {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: var(--lima-claro);
+  border: 1px solid #DDF59A;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--tinta);
+  white-space: nowrap;
+}
+
+/* Ponto lima com um halo: o único "brilho" fixo da página. */
+.selo-ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ipe-lima);
+  box-shadow: 0 0 0 3px rgba(212, 255, 63, 0.45), 0 0 10px var(--ipe-lima);
+}
+
+.titulo {
+  font-family: "Sora", sans-serif;
+  font-size: clamp(2rem, 4.5vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--tinta);
+  margin: 0 0 0.6rem 0;
+  padding: 0;
+}
+
+.subtitulo {
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: var(--tinta-suave);
+  max-width: 38rem;
+  margin: 0;
+}
+
+/* ---------- Chat ---------- */
+
+/* Toda mensagem vira um balão. */
+[data-testid="stChatMessage"] {
+  border-radius: 20px;
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 0.25rem;
+}
+
+/* Mensagem do atendente: balão claro, com borda fina. */
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) {
+  background: var(--fundo-suave);
+  border: 1px solid var(--borda);
+  width: 90%;
+}
+
+/* Mensagem do cliente: balão lima-claro, do lado direito (row-reverse
+   põe o avatar depois do texto; margin-left: auto empurra o balão para a
+   direita). :has() escolhe o balão pelo avatar que está dentro dele. */
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
+  background: var(--lima-claro);
+  border: 1px solid #E4F7A8;
+  flex-direction: row-reverse;
+  width: 90%;
+  margin-left: auto;
+}
+
+[data-testid="stChatMessageAvatarAssistant"] {
+  background: var(--ipe-rosa);
+  color: #FFFFFF;
+}
+
+[data-testid="stChatMessageAvatarUser"] {
+  background: var(--tinta);
+  color: var(--ipe-lima);
+}
+
+/* Caixa de digitação: ganha um halo rosa quando está em foco. */
+[data-testid="stChatInput"] {
+  border-radius: 999px;
+  transition: box-shadow 0.2s ease;
+}
+
+[data-testid="stChatInput"]:focus-within {
+  box-shadow: 0 0 0 3px rgba(230, 0, 122, 0.14);
+}
+
+/* ---------- Botões ---------- */
+
+[data-testid="stBaseButton-primary"] {
+  font-weight: 600;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+[data-testid="stBaseButton-primary"]:hover {
+  box-shadow: var(--brilho-rosa);
+  transform: translateY(-1px);
+}
+
+/* Botões de sugestão do chat: pílulas claras que acendem ao passar o mouse. */
+[data-testid="stBaseButton-secondary"] {
+  background: #FFFFFF;
+  border: 1px solid var(--borda);
+  color: var(--tinta);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+[data-testid="stBaseButton-secondary"]:hover {
+  border-color: var(--ipe-rosa);
+  background: var(--lima-claro);
+  color: var(--tinta);
+}
+
+/* ---------- Painel: números e cartões ---------- */
+
+/* Cada número principal vira um cartão; o rosa acende ao passar o mouse. */
+[data-testid="stMetric"] {
+  background: #FFFFFF;
+  border: 1px solid var(--borda);
+  border-radius: 18px;
+  padding: 1.1rem 1.25rem;
+  transition: box-shadow 0.2s ease;
+}
+
+[data-testid="stMetric"]:hover {
+  box-shadow: var(--brilho-rosa);
+}
+
+[data-testid="stMetricLabel"] p {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--tinta-suave);
+}
+
+[data-testid="stMetricValue"] {
+  font-family: "Sora", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Cartões dos gráficos (st.container(border=True)). */
+[data-testid="stVerticalBlockBorderWrapper"] {
+  border-radius: 18px;
+}
+
+/* Título do cartão: menor que o da página, para caber numa linha. */
+.cartao-titulo {
+  font-family: "Sora", sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  color: var(--tinta);
+  margin: 0;
+}
+
+/* Frase com a conclusão do painel, logo abaixo do título. */
+.conclusao {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--tinta);
+  margin: 0;
+}
+
+.conclusao strong {
+  font-weight: 600;
+  background: linear-gradient(transparent 60%, var(--lima-claro) 60%);
+}
+
+/* ---------- Barra lateral: ficha de classificação ---------- */
+
+.ficha {
+  background: #FFFFFF;
+  border: 1px solid var(--borda);
+  border-radius: 18px;
+  padding: 1rem 1.1rem;
+}
+
+.ficha p {
+  margin: 0;
+}
+
+.ficha-titulo {
+  font-family: "Sora", sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--tinta);
+  margin-bottom: 0.4rem !important;
+}
+
+/* Rótulo à esquerda, valor à direita, uma linha por campo. */
+.ficha-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--borda);
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+
+.ficha-linha strong {
+  font-weight: 600;
+  color: var(--tinta);
+  text-align: right;
+}
+
+.ficha-linha:last-of-type {
+  border-bottom: none;
+  margin-bottom: 0.75rem;
+}
+
+/* Prioridade em pílula: quanto mais grave, mais forte o rosa. */
+.chip {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--fundo-suave);
+  border: 1px solid var(--borda);
+  color: var(--tinta);
+}
+
+.chip-alta {
+  border-color: var(--ipe-rosa);
+  color: var(--ipe-rosa-escuro);
+}
+
+.chip-urgente {
+  background: var(--ipe-rosa);
+  border-color: var(--ipe-rosa);
+  color: #FFFFFF;
+  box-shadow: 0 0 12px rgba(230, 0, 122, 0.45);
+}
+
+.ficha-humano {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.45rem 0.7rem;
+  border-radius: 10px;
+  background: var(--fundo-suave);
+  color: var(--tinta-suave);
+  margin-bottom: 0.75rem !important;
+}
+
+.ficha-humano-sim {
+  background: var(--lima-claro);
+  color: var(--tinta);
+}
+
+.ficha-resumo {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--tinta);
+  margin-bottom: 0.6rem !important;
+}
+
+.ficha-rodape {
+  font-size: 0.78rem;
+  color: var(--tinta-suave);
+}
+
+/* Quem prefere menos movimento (configuração do sistema) não vê transições. */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

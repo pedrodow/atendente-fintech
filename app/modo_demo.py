@@ -168,9 +168,11 @@ def classificar(historico: list[dict]) -> Classificacao:
     texto = normalizar(" ".join(falas_cliente))
 
     categoria = "outros"
+    palavras_da_categoria = []
     for nome, palavras in CATEGORIAS:
         if contem_alguma(texto, palavras):
             categoria = nome
+            palavras_da_categoria = palavras
             break
 
     # Negativo vence positivo: "obrigado, mas isso é um absurdo" é negativo.
@@ -198,8 +200,11 @@ def classificar(historico: list[dict]) -> Classificacao:
         or fora_do_manual
     )
 
-    primeira_fala = falas_cliente[0] if falas_cliente else ""
-    resumo = f"{NOMES_CATEGORIA[categoria]}: \"{primeira_fala[:80]}\""
+    # O resumo cita a fala que definiu a categoria (ex.: a que fala de golpe),
+    # e não a primeira, que pode ser sobre outro assunto.
+    falas_do_assunto = [f for f in falas_cliente if contem_alguma(normalizar(f), palavras_da_categoria)]
+    fala_citada = (falas_do_assunto or falas_cliente or [""])[0]
+    resumo = f"{NOMES_CATEGORIA[categoria]}: \"{fala_citada[:80]}\""
 
     return Classificacao(
         categoria=categoria,
