@@ -2,7 +2,7 @@
 
 Atendente virtual do **Banco Lume**, uma fintech fictícia. Ele responde clientes sobre Pix, cartão e conta seguindo o manual de atendimento do banco, classifica cada conversa (assunto, prioridade, sentimento) e mostra as métricas do atendimento num painel feito com SQL.
 
-**App publicado:** _o link entra aqui depois do deploy_
+**App publicado:** [atendente-fintech.streamlit.app](https://atendente-fintech-jtbcq5ft83nnfehrvkvb6a.streamlit.app) (roda em modo demonstração, sem custo; se estiver "dormindo", clique para acordar e espere uns segundos)
 
 ![Chat do Banco Lume: o cliente pergunta sobre o limite do Pix e relata um golpe; a barra lateral mostra a conversa classificada como fraude, prioridade urgente](docs/prints/chat.png)
 
